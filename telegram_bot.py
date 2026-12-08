@@ -376,6 +376,23 @@ def run_telegram_bot():
         except Exception:
             time.sleep(2)
 
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+def _start_keepalive_server():
+    port = int(os.environ.get("PORT", "10000"))
+
+    class _Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"OK")
+
+        def log_message(self, format, *args):
+            return
+
+    server = HTTPServer(("0.0.0.0", port), _Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
 
 if __name__ == "__main__":
     run_telegram_bot()
